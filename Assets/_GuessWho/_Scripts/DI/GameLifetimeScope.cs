@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 using VContainer;
 using VContainer.Unity;
 
@@ -16,6 +17,10 @@ namespace GuessWho
                    .WithParameter(_cardButtons);
 
             builder.RegisterInstance(_cardsSetConfig).AsSelf();
+
+            builder.RegisterComponentInHierarchy<UIDocument>();
+            builder.RegisterEntryPoint<BoardLayout>()
+                   .WithParameter(_cardButtons);
         }
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 namespace GuessWho
 {
-    public class SceneLoader : ISceneLoader
+    public class SceneLoader
     {
         public async UniTask LoadScene(string sceneName)
         {

@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Agatha
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1324a7b79a8db4423a43a918b38a37bd, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c151457cd660ef24ebbaafb39f82b4ca, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b6a378ff7ff50bd4ab05480498016a89, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 77d37d663bfb3da45bda982af9262e59, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

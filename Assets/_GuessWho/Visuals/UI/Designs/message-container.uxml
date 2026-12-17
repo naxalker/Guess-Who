@@ -1,0 +1,5 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="message-container" style="flex-grow: 1; max-width: 70%; padding-bottom: 16px; padding-top: 16px; background-image: url(&quot;project://database/Assets/_GuessWho/Visuals/UI/gradient.png?fileID=2800000&amp;guid=33d638f41ab0b474e818ffaaf2dd7cd8&amp;type=3#gradient&quot;); -unity-background-image-tint-color: rgb(117, 59, 236); padding-left: 32px; padding-right: 32px; margin-top: 16px; margin-bottom: 16px;">
+        <ui:Label text="Does your character have glasses?" name="message-text" style="white-space: normal; color: rgb(255, 255, 255); font-size: 36px; -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;);"/>
+    </ui:VisualElement>
+</ui:UXML>

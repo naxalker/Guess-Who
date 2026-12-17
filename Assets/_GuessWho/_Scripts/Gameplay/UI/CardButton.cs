@@ -40,6 +40,22 @@ namespace GuessWho
             _label.text = name;
         }
 
+        /// <summary>Instantly returns the card to its face-up state (used for a rematch).</summary>
+        public void ResetCard()
+        {
+            _rectTransform.DOKill();
+            _rectTransform.localRotation = Quaternion.identity;
+            _rectTransform.localScale = Vector3.one;
+            _canvasGroup.alpha = 1f;
+            _isAnimating = false;
+
+            _isFlipped = false;
+            _mark.gameObject.SetActive(false);
+            _label.gameObject.SetActive(true);
+            _bg.enabled = true;
+            _character.gameObject.SetActive(true);
+        }
+
         private void FlipCard()
         {
             if (_isAnimating)

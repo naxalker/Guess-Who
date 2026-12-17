@@ -1,6 +1,10 @@
 :root {
 }
 
+.unity-base-text-field__input {
+    --unity-cursor-color: rgb(255, 255, 255);
+}
+
 .header-container {
     flex-grow: 0;
     height: 256px;
@@ -26,8 +30,10 @@
     background-color: rgb(34, 30, 50);
     -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
     color: rgb(142, 139, 150);
-    font-size: 28px;
+    font-size: 36px;
     -unity-text-align: middle-left;
+    padding-left: 16px;
+    padding-right: 16px;
 }
 
 .avatar-container {
@@ -81,6 +87,30 @@
     opacity: 0;
 }
 
+.ready-panel {
+    flex-grow: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 137, 0, 0.5);
+    transition-duration: 0.3s;
+    opacity: 0;
+}
+
+.player-container {
+    align-items: center;
+    width: 25%;
+}
+
+.player-container--ready {
+}
+
+.player-container--ready .ready-panel {
+    opacity: 1;
+}
+
 .green-btn {
     font-size: 52px;
     border-top-left-radius: 32px;
@@ -89,15 +119,526 @@
     border-bottom-left-radius: 32px;
     color: rgb(255, 255, 255);
     -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Black.ttf?fileID=12800000&guid=30485cee34aed274293c78608e4d46b1&type=3#Nunito-Black");
-    padding-bottom: 32px;
-    padding-top: 32px;
     width: 80%;
     background-image: url("project://database/Assets/_GuessWho/Visuals/UI/gradient.png?fileID=2800000&guid=33d638f41ab0b474e818ffaaf2dd7cd8&type=3#gradient");
     -unity-background-image-tint-color: rgb(48, 206, 149);
+    border-top-width: 6px;
+    border-right-width: 6px;
+    border-bottom-width: 6px;
+    border-left-width: 6px;
+    margin-bottom: 16px;
+    margin-top: 16px;
+    padding-bottom: 64px;
+    padding-top: 64px;
+    background-color: rgba(188, 188, 188, 0);
+    border-left-color: rgba(0, 0, 0, 0);
+    border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
+    transition-duration: 0.3s;
+}
+
+.green-btn--pressed {
+    border-left-color: rgb(48, 206, 149);
+    border-right-color: rgb(48, 206, 149);
+    border-top-color: rgb(48, 206, 149);
+    border-bottom-color: rgb(48, 206, 149);
+    -unity-background-image-tint-color: rgba(48, 206, 149, 0.25);
+}
+
+.green-btn:active {
+    opacity: 0.5;
+    scale: 0.95 0.95;
+}
+
+.characters-container:disabled {
+    filter: tint(rgb(128, 128, 128));
+    opacity: 1;
+}
+
+.game-container {
+    flex-grow: 1;
+}
+
+.game-container:disabled {
+    filter: blur(10);
+}
+
+.countdown {
+    flex-grow: 1;
+    height: 500px;
+    width: 500px;
+    align-items: center;
+    align-content: center;
+    transition-duration: 0.35s;
+    scale: 1 1;
+    opacity: 1;
+}
+
+.countdown--shrunk {
+    scale: 0 0;
+    opacity: 0;
+    transition-duration: 0s;
+}
+
+.countdown-container {
+    flex-grow: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    align-content: center;
+}
+
+.countdown-container:disabled {
+    display: none;
+}
+
+.preparing-container {
+    flex-grow: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.preparing-container:disabled {
+    display: none;
+}
+
+.message-text-field {
+    aspect-ratio: auto;
+    flex-grow: 1;
+    margin-left: 8px;
+    margin-right: 8px;
+    flex-basis: 0;
+}
+
+.send-btn {
+    background-image: url("project://database/Assets/_GuessWho/Visuals/UI/gradient.png?fileID=2800000&guid=33d638f41ab0b474e818ffaaf2dd7cd8&type=3#gradient");
+    -unity-background-image-tint-color: rgb(112, 61, 235);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+    border-bottom-left-radius: 20px;
     border-top-width: 0;
     border-right-width: 0;
     border-bottom-width: 0;
     border-left-width: 0;
-    margin-bottom: 16px;
+    padding-bottom: 24px;
+    padding-top: 24px;
+    padding-left: 24px;
+    padding-right: 24px;
+    margin-left: 8px;
+    margin-right: 0;
+    width: auto;
+    aspect-ratio: 1;
+    height: 100%;
+    align-self: center;
+}
+
+.chat-container {
+    flex-grow: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: column-reverse;
+    background-color: rgba(0, 0, 0, 0.5);
+    transition-property: opacity;
+    transition-duration: 0.3s;
+    opacity: 1;
+}
+
+.chat-container:disabled {
+    display: none;
+}
+
+.chat-container:enabled > .chat {
+    translate: 0 0%;
+}
+
+.chat-container:disabled > .chat {
+    translate: 0 100%;
+}
+
+.chat {
+    background-color: rgb(38, 20, 87);
+    border-top-left-radius: 100px;
+    border-top-right-radius: 100px;
+    border-top-width: 4px;
+    border-right-width: 4px;
+    border-bottom-width: 0;
+    border-left-width: 4px;
+    border-left-color: rgb(71, 42, 123);
+    border-right-color: rgb(71, 42, 123);
+    border-top-color: rgb(71, 42, 123);
+    border-bottom-color: rgb(71, 42, 123);
+    flex-grow: 0.7;
+    padding-left: 48px;
+    padding-right: 48px;
+    padding-top: 32px;
+    padding-bottom: 32px;
+    transition-property: translate;
+    transition-duration: 0.35s;
+}
+
+.response-btn {
+    font-size: 56px;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    border-bottom-right-radius: 16px;
+    border-bottom-left-radius: 16px;
+    background-color: rgb(68, 29, 133);
+    color: rgb(255, 255, 255);
+    border-top-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-left-width: 3px;
+    border-left-color: rgb(92, 63, 149);
+    border-right-color: rgb(92, 63, 149);
+    border-top-color: rgb(92, 63, 149);
+    border-bottom-color: rgb(92, 63, 149);
+    padding-bottom: 24px;
+    padding-top: 24px;
+    flex-grow: 1;
+    --new-var-1: auto;
+}
+
+.message-opponent {
+    align-self: flex-start;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    border-bottom-right-radius: 32px;
+    border-bottom-left-radius: 8px;
+}
+
+.message-player {
+    align-self: flex-end;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    border-bottom-right-radius: 8px;
+    border-bottom-left-radius: 32px;
+}
+
+.turn-label--player-turn {
+    -unity-background-image-tint-color: rgb(5, 136, 96);
+}
+
+.turn-label--opponent-turn {
+    -unity-background-image-tint-color: rgb(102, 38, 201);
+}
+
+.turn-timer--red {
+    color: rgb(196, 90, 95);
+    border-top-color: rgb(196, 90, 95);
+    border-right-color: rgb(196, 90, 95);
+    border-bottom-color: rgb(196, 90, 95);
+    border-left-color: rgb(196, 90, 95);
+}
+
+.turn-timer--green {
+    color: rgb(0, 209, 145);
+    border-top-color: rgb(0, 209, 145);
+    border-right-color: rgb(0, 209, 145);
+    border-bottom-color: rgb(0, 209, 145);
+    border-left-color: rgb(0, 209, 145);
+}
+
+.turn-timer--yellow {
+    color: rgb(209, 170, 0);
+    border-top-color: rgb(209, 170, 0);
+    border-right-color: rgb(209, 170, 0);
+    border-bottom-color: rgb(209, 170, 0);
+    border-left-color: rgb(209, 170, 0);
+}
+
+/* ---------- Guess & result overlays ---------- */
+
+.overlay-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    padding-left: 32px;
+    padding-right: 32px;
+    padding-top: 96px;
+    padding-bottom: 96px;
+}
+
+.overlay-container:disabled {
+    display: none;
+}
+
+.overlay-panel {
+    width: 100%;
+    background-color: rgb(38, 20, 87);
+    border-top-left-radius: 64px;
+    border-top-right-radius: 64px;
+    border-bottom-right-radius: 64px;
+    border-bottom-left-radius: 64px;
+    border-top-width: 4px;
+    border-right-width: 4px;
+    border-bottom-width: 4px;
+    border-left-width: 4px;
+    border-left-color: rgb(71, 42, 123);
+    border-right-color: rgb(71, 42, 123);
+    border-top-color: rgb(71, 42, 123);
+    border-bottom-color: rgb(71, 42, 123);
+    padding-left: 40px;
+    padding-right: 40px;
+    padding-top: 48px;
+    padding-bottom: 40px;
+    align-items: stretch;
+}
+
+.guess-panel {
+    flex-grow: 1;
+}
+
+.overlay-title {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-ExtraBold.ttf?fileID=12800000&guid=a84247af060d1084d9052c97b106315c&type=3#Nunito-ExtraBold");
+    color: rgb(255, 255, 255);
+    font-size: 72px;
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
+
+.overlay-subtitle {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
+    color: rgb(147, 134, 199);
+    font-size: 32px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: 24px;
+}
+
+.guess-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.guess-characters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+}
+
+.character-image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    scale: 1.35 1.35;
+}
+
+.character-label {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
+    color: rgb(255, 255, 255);
+    font-size: 32px;
+    text-shadow: 2px 2px 2px rgb(0, 0, 0);
+}
+
+.overlay-buttons {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+}
+
+.overlay-green-btn {
+    width: auto;
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 44px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+    margin-left: 12px;
+    margin-right: 0;
+}
+
+.overlay-green-btn:disabled {
+    opacity: 0.4;
+}
+
+.secondary-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 44px;
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Black.ttf?fileID=12800000&guid=30485cee34aed274293c78608e4d46b1&type=3#Nunito-Black");
+    color: rgb(196, 181, 253);
+    background-color: rgb(45, 27, 101);
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    border-bottom-right-radius: 32px;
+    border-bottom-left-radius: 32px;
+    border-top-width: 4px;
+    border-right-width: 4px;
+    border-bottom-width: 4px;
+    border-left-width: 4px;
+    border-left-color: rgb(117, 93, 190);
+    border-right-color: rgb(117, 93, 190);
+    border-top-color: rgb(117, 93, 190);
+    border-bottom-color: rgb(117, 93, 190);
+    padding-top: 40px;
+    padding-bottom: 40px;
+    margin-left: 0;
+    margin-right: 12px;
     margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+.secondary-btn:active {
+    opacity: 0.5;
+    scale: 0.95 0.95;
+}
+
+.result-title--win {
+    color: rgb(0, 209, 145);
+}
+
+.result-title--lose {
+    color: rgb(196, 90, 95);
+}
+
+.result-cards {
+    flex-direction: row;
+    justify-content: space-evenly;
+    margin-bottom: 16px;
+}
+
+.result-card {
+    align-items: center;
+}
+
+.result-card-caption {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Black.ttf?fileID=12800000&guid=30485cee34aed274293c78608e4d46b1&type=3#Nunito-Black");
+    color: rgb(114, 99, 160);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.result-character {
+    width: 240px;
+    height: 308px;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* ---------- Landscape (desktop / tablet) layout ----------
+   The root gets .landscape from ResponsiveLayout. The board (uGUI) fills #spacer on the left,
+   header, docked chat and controls form a 1080px column on the right. */
+
+.landscape #header-container {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1080px;
+    height: 200px;
+    padding-top: 40px;
+    padding-bottom: 32px;
+}
+
+.landscape #spacer {
+    margin-right: 1080px;
+}
+
+.landscape #last-message-label {
+    display: none;
+}
+
+.landscape #bottom-container {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1080px;
+}
+
+/* The docked chat already has the question field and the answer buttons. */
+.landscape #bottom-container #request-container,
+.landscape #bottom-container #opponent-turn-container > * {
+    display: none;
+}
+
+.landscape #bottom-container #player-turn-container {
+    justify-content: center;
+}
+
+.landscape .chat-container {
+    top: 200px;
+    bottom: 400px;
+    left: auto;
+    width: 1080px;
+    background-color: rgb(25, 15, 58);
+    flex-direction: column;
+}
+
+.landscape .chat {
+    flex-grow: 1;
+    translate: 0 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-left-width: 4px;
+    padding-top: 24px;
+}
+
+.landscape #close-chat-btn,
+.landscape #chat-btn {
+    display: none;
+}
+
+/* Preparing screen */
+.landscape #players-container {
+    width: 100%;
+    max-width: 1600px;
+    align-self: center;
+}
+
+.landscape .player-container {
+    width: 320px;
+}
+
+.landscape #chrarcters-container > .character-btn {
+    width: 240px;
+    height: 308px;
+    margin-left: 12px;
+    margin-right: 12px;
+}
+
+.landscape #chrarcters-container {
+    justify-content: center;
+}
+
+.landscape #ready-btn {
+    width: 1000px;
+}
+
+/* Overlays */
+.landscape .guess-panel {
+    max-width: 2000px; /* three even rows of 8 */
+}
+
+.landscape .result-panel {
+    max-width: 1500px;
+}
+
+.landscape .guess-characters {
+    justify-content: center;
+}
+
+.landscape .guess-characters > .character-btn {
+    margin-left: 12px;
+    margin-right: 12px;
 }

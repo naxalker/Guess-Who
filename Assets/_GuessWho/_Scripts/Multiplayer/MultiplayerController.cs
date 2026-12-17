@@ -11,9 +11,25 @@ using VContainer.Unity;
 
 namespace GuessWho
 {
-    public class MultiplayerController : IInitializable, IDisposable, IMultiplayerService
+    public class MultiplayerController : IInitializable, IDisposable
     {
+        public Action<bool, bool> OnPlayerSetReady; // (isLocalPlayer, isReady)
+        public Action<string> OnPhaseChanged;
+        public Action<byte> OnCountdownChanged;
+        public Action<bool, string, string> OnChatMessageReceived; // (isLocalPlayer, messageType, message)
+        public Action<string> OnTurnChanged;
+        public Action<string> OnTurnStageChanged;
+        public Action<byte> OnTurnTimerChanged;
+        public Action<bool, int> OnSecretCardChanged; // (isLocalPlayer, cardId); the opponent's card arrives only when the game is finished
+        public Action<bool, bool> OnRematchChanged; // (isLocalPlayer, wantsRematch)
+        public Action OnOpponentLeft;
+
         private const string ServerUrl = "ws://localhost:2567";
+
+        [CreateProperty]
+        public string PlayerUsername { get; private set; }
+        [CreateProperty]
+        public string OpponentUsername { get; private set; }
 
         private Client _client;
         private Room<GuessWhoState> _room;
@@ -33,6 +49,24 @@ namespace GuessWho
 
         [CreateProperty]
         public string RoomId => _room?.RoomId;
+        public bool IsPlayerTurn => _room?.State?.currentTurn == _room?.SessionId;
+        public bool IsLocalWinner => _room?.State?.winner == _room?.SessionId;
+        public string FinishReason => _room?.State?.finishReason;
+        public int GuessedCardId => _room?.State?.guessedCardId ?? -1;
+        public bool HasOpponent => _room?.State?.players?.Count == 2;
+
+        // The opponent's value is meaningful only once the game is finished (the server hides it before that).
+        public int GetSecretCardId(bool localPlayer)
+        {
+            if (_room?.State?.players == null) return -1;
+
+            foreach (var pair in _room.State.players)
+            {
+                if ((pair.Key == _room.SessionId) == localPlayer)
+                    return pair.Value.secretCardId;
+            }
+            return -1;
+        }
 
         public void Initialize()
         {
@@ -104,48 +138,107 @@ namespace GuessWho
             }
         }
 
+        public void SendSelectCharacter(int cardId) => _room.Send("select_character", new { cardId });
+
+        public void SendReadyStatus() => _room.Send("toggle_ready", new { });
+
+        public void SendQuestion(string message) => _room.Send("send_question", new { text = message });
+
+        public void SendAnswer(string answer) => _room.Send("send_answer", new { answer });
+
+        public void SendGuess(int cardId) => _room.Send("make_guess", new { cardId });
+
+        public void SendToggleRematch() => _room.Send("toggle_rematch", new { });
+
+        public async UniTask LeaveRoomAsync()
+        {
+            if (_room == null) return;
+
+            var room = _room;
+            _room = null;
+            await room.Leave().AsUniTask();
+        }
+
         private void SetupStateHandlers()
         {
             var callbacks = Callbacks.Get(_room);
 
             callbacks.OnAdd(state => state.players, (sessionId, player) =>
             {
-                Debug.Log($"Player joined: {player.username}");
+                Debug.Log($"Player joined: {sessionId} ({player.username})");
+
+                if (sessionId == _room.SessionId)
+                    PlayerUsername = player.username;
+                else
+                    OpponentUsername = player.username;
 
                 callbacks.Listen(player, p => p.cardsActive, (current, previous) =>
                 {
-                    try
-                    {
-                        if (sessionId != _room.SessionId)
-                        {
-                            _opponentCardsPublisher.Publish(new OpponentCardsChangedEvent
-                            {
-                                ActiveCardsCount = (int)current
-                            });
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.LogError($"cardsActive callback failed: {ex}\n{ex.StackTrace}");
-                        if (ex.InnerException != null)
-                            Debug.LogError($"Inner: {ex.InnerException}");
-                    }
+                    if (sessionId != _room.SessionId)
+                        _opponentCardsPublisher.Publish(new OpponentCardsChangedEvent { ActiveCardsCount = current });
+                });
+
+                callbacks.Listen(player, p => p.isReady, (current, previous) =>
+                {
+                    OnPlayerSetReady?.Invoke(sessionId == _room.SessionId, current);
+                });
+
+                callbacks.Listen(player, p => p.secretCardId, (current, previous) =>
+                {
+                    OnSecretCardChanged?.Invoke(sessionId == _room.SessionId, current);
+                });
+
+                callbacks.Listen(player, p => p.wantsRematch, (current, previous) =>
+                {
+                    OnRematchChanged?.Invoke(sessionId == _room.SessionId, current);
                 });
             });
 
             callbacks.OnRemove(state => state.players, (sessionId, player) =>
             {
                 Debug.Log($"Player left: {sessionId}");
+
+                if (sessionId != _room?.SessionId)
+                    OnOpponentLeft?.Invoke();
             });
 
             callbacks.Listen(state => state.currentTurn, (current, previous) =>
             {
                 Debug.Log($"Turn changed: {previous} -> {current}");
+
+                OnTurnChanged?.Invoke(current);
+            });
+
+            callbacks.Listen(state => state.turnStage, (current, previous) =>
+            {
+                Debug.Log($"Turn stage changed: {previous} -> {current}");
+
+                OnTurnStageChanged?.Invoke(current);
+            });
+
+            callbacks.Listen(state => state.phase, (current, previous) =>
+            {
+                Debug.Log($"Phase changed: {previous} -> {current}");
+
+                OnPhaseChanged?.Invoke(current);
+            });
+
+            callbacks.Listen(state => state.countdown, (current, previous) =>
+            {
+                Debug.Log($"Countdown: {current}");
+
+                OnCountdownChanged?.Invoke(current);
+            });
+
+            callbacks.Listen(state => state.turnTimer, (current, previous) =>
+            {
+                OnTurnTimerChanged?.Invoke(current);
             });
 
             _room.OnMessage<ChatMessage>("chat_message", message =>
             {
-                Debug.Log($"[{message.senderId}]: {message.text}");
+                Debug.Log($"[{message.senderId}] {message.type}: {message.text}");
+                OnChatMessageReceived?.Invoke(message.senderId == _room.SessionId, message.type, message.text);
             });
         }
 

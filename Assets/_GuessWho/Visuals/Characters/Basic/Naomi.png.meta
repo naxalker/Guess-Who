@@ -1,11 +1,10 @@
 fileFormatVersion: 2
-guid: 73743fabf88caab41bd07bb7802e4e34
+guid: 338d2d3b3fd9212468b27a38c477c4c7
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 47591339185844687
-    second: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043E\u0431\u043B\u0430\u0441\u0442\u044C
-      11_0"
+      213: 9206928950182791271
+    second: Naomi_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -47,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -114,14 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043E\u0431\u043B\u0430\u0441\u0442\u044C
-        11_0"
+      name: Naomi_0
       rect:
         serializedVersion: 2
-        x: 4
+        x: 10
         y: 0
-        width: 500
-        height: 508
+        width: 108
+        height: 128
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fc1be82221419a000800000000000000
-      internalID: 47591339185844687
+      spriteID: 768c7eb891595cf70800000000000000
+      internalID: 9206928950182791271
       vertices: []
       indices: 
       edges: []
@@ -140,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043E\u0431\u043B\u0430\u0441\u0442\u044C 11_0": 47591339185844687
+      Naomi_0: 9206928950182791271
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

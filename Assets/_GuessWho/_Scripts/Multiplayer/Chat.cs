@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace GuessWho
 {
@@ -7,10 +6,7 @@ namespace GuessWho
     public class ChatMessage
     {
         public string senderId;
+        public string type;
         public string text;
-    }
-
-    public class Chat : MonoBehaviour
-    {
     }
 }
