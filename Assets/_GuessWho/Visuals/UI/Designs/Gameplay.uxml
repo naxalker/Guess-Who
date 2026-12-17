@@ -3,16 +3,18 @@
     <ui:VisualElement name="root" picking-mode="Ignore" style="flex-grow: 1; background-color: rgba(32, 18, 76, 0); flex-direction: column;">
         <ui:VisualElement name="game-container" picking-mode="Ignore" enabled="false" class="game-container">
             <ui:VisualElement name="header-container" class="header-container" style="padding-bottom: 32px;">
-                <ui:Label text="0:00" name="timer-label" class="turn-timer--green" style="background-color: rgb(16, 8, 35); -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); font-size: 72px; -unity-text-align: middle-center; border-top-left-radius: 32px; border-top-right-radius: 32px; border-bottom-right-radius: 32px; border-bottom-left-radius: 32px; padding-left: 32px; padding-right: 32px; border-top-width: 4px; border-right-width: 4px; border-bottom-width: 4px; border-left-width: 4px; margin-left: 16px; margin-right: 8px;"/>
+                <ui:Label text="0:00" name="timer-label" class="turn-timer--green" style="background-color: rgb(16, 8, 35); -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); font-size: 72px; -unity-text-align: middle-center; border-top-left-radius: 32px; border-top-right-radius: 32px; border-bottom-right-radius: 32px; border-bottom-left-radius: 32px; padding-left: 32px; padding-right: 32px; border-top-width: 4px; border-right-width: 4px; border-bottom-width: 4px; border-left-width: 4px; margin-left: 0; margin-right: 8px;"/>
                 <ui:Label text="🎯 Your Turn" name="turn-label" class="turn-label--player-turn turn-label-glow--green" style="flex-grow: 1; border-top-left-radius: 32px; border-top-right-radius: 32px; border-bottom-left-radius: 32px; border-bottom-right-radius: 32px; -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); -unity-text-align: middle-center; font-size: 36px; margin-left: 8px; margin-right: 8px; color: rgb(255, 255, 255); background-image: url(&quot;project://database/Assets/_GuessWho/Visuals/UI/gradient.png?fileID=2800000&amp;guid=33d638f41ab0b474e818ffaaf2dd7cd8&amp;type=3#gradient&quot;);"/>
                 <ui:VisualElement name="cards-amount-container" style="flex-grow: 1; border-top-left-radius: 32px; border-top-right-radius: 32px; border-bottom-right-radius: 32px; border-bottom-left-radius: 32px; background-color: rgb(11, 6, 26); flex-direction: row; margin-left: 8px; margin-right: 8px; flex-shrink: 1; width: auto;">
                     <ui:Image source="project://database/Assets/_GuessWho/Visuals/UI/penalty-cards.png?fileID=2800000&amp;guid=ff2fe7c3bf05bde46a3df8d78a950f3e&amp;type=3#penalty-cards" tint-color="rgb(143, 155, 219)" name="cards-icon" scale-mode="ScaleToFit" style="width: 50%; padding-left: 8%; padding-right: 0; padding-top: 8px; padding-bottom: 8px;"/>
                     <ui:Label text="24" name="cards-amount-text" style="width: 50%; -unity-text-align: middle-left; font-size: 72px; -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); color: rgb(143, 155, 219); padding-left: 16px; -unity-text-auto-size: best-fit 10px 100px; -unity-text-generator: advanced;"/>
                 </ui:VisualElement>
-                <ui:Button text="✕" name="exit-btn" style="border-top-left-radius: 32px; border-bottom-left-radius: 32px; border-bottom-right-radius: 32px; border-top-right-radius: 32px; border-left-color: rgb(196, 90, 95); border-right-color: rgb(196, 90, 95); border-top-color: rgb(196, 90, 95); border-bottom-color: rgb(196, 90, 95); border-top-width: 4px; border-right-width: 4px; border-bottom-width: 4px; border-left-width: 4px; background-color: rgb(51, 19, 46); font-size: 52px; color: rgb(196, 90, 95); margin-left: 8px; margin-right: 8px; align-self: center; margin-bottom: 0; margin-top: 0; aspect-ratio: 1; height: 112px;"/>
+                <ui:Button text="✕" name="exit-btn" style="border-top-left-radius: 32px; border-bottom-left-radius: 32px; border-bottom-right-radius: 32px; border-top-right-radius: 32px; border-left-color: rgb(196, 90, 95); border-right-color: rgb(196, 90, 95); border-top-color: rgb(196, 90, 95); border-bottom-color: rgb(196, 90, 95); border-top-width: 4px; border-right-width: 4px; border-bottom-width: 4px; border-left-width: 4px; background-color: rgb(51, 19, 46); font-size: 52px; color: rgb(196, 90, 95); margin-left: 8px; margin-right: 0; align-self: center; margin-bottom: 0; margin-top: 0; aspect-ratio: 1; height: 112px;"/>
             </ui:VisualElement>
             <ui:VisualElement name="spacer" picking-mode="Ignore" style="flex-grow: 1;"/>
-            <ui:Label text="Opponent is typing..." name="last-message-label" style="color: rgba(255, 255, 255, 0.3); font-size: 36px; padding-left: 16px; padding-right: 16px; padding-bottom: 8px; padding-top: 8px;"/>
+            <ui:VisualElement name="status-container" picking-mode="Ignore" class="status-container">
+                <ui:Label text="" name="status-label" class="status-label"/>
+            </ui:VisualElement>
             <ui:VisualElement name="bottom-container" style="flex-grow: 0; height: 400px; background-color: rgb(12, 7, 29); flex-direction: row; padding-top: 16px;">
                 <ui:VisualElement name="card-container" style="flex-grow: 0; margin-bottom: 100px; width: 200px; margin-left: 32px;">
                     <ui:Label text="YOUR CARD" name="your-card-label" style="-unity-text-align: middle-center; -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Black.ttf?fileID=12800000&amp;guid=30485cee34aed274293c78608e4d46b1&amp;type=3#Nunito-Black&quot;); color: rgb(114, 99, 160); font-size: 28px; margin-bottom: 8px;"/>
@@ -28,24 +30,26 @@
                         <ui:TextField label="" placeholder-text="Ask a yes/no question..." name="message-text-field" hide-placeholder-on-focus="true" class="message-text-field"/>
                         <ui:Button text="" icon-image="project://database/Assets/_GuessWho/Visuals/UI/send-mail.png?fileID=2800000&amp;guid=9d59d0a00b9deea4ea23b3949029e453&amp;type=3#send-mail" name="send-btn" class="send-btn"/>
                     </ui:VisualElement>
+                    <ui:Button text="Done — End Turn" name="end-turn-btn" class="end-turn-btn"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="opponent-turn-container" style="flex-direction: column; display: none; flex-grow: 1; margin-top: 32px; margin-right: 32px; margin-bottom: 100px; margin-left: 32px;">
-                    <ui:VisualElement name="top-container" style="flex-grow: 1; flex-direction: row; justify-content: space-around; padding-bottom: 16px;">
-                        <ui:Button text="✅ Yes" name="yes-btn" class="response-btn" style="margin-right: 8px;"/>
-                        <ui:Button text="❌No" name="no-btn" class="response-btn" style="margin-left: 8px;"/>
+                    <ui:VisualElement name="top-container" style="flex-grow: 1; flex-direction: row; padding-bottom: 16px;">
+                        <ui:Button text="✅ Yes" name="yes-btn" class="response-btn response-btn--left"/>
+                        <ui:Button text="❌ No" name="no-btn" class="response-btn response-btn--right"/>
                     </ui:VisualElement>
                     <ui:Button text="❓ Hard to say" name="hard-to-say-btn" class="response-btn"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="preparing-container" enabled="true" class="preparing-container">
-            <ui:VisualElement name="header" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/_GuessWho/Visuals/UI/gradient.png?fileID=2800000&amp;guid=33d638f41ab0b474e818ffaaf2dd7cd8&amp;type=3#gradient&quot;); -unity-background-image-tint-color: rgb(31, 14, 72); padding-top: 16px; padding-bottom: 16px;">
+            <ui:VisualElement name="header" class="prep-header" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/_GuessWho/Visuals/UI/gradient.png?fileID=2800000&amp;guid=33d638f41ab0b474e818ffaaf2dd7cd8&amp;type=3#gradient&quot;); -unity-background-image-tint-color: rgb(31, 14, 72); padding-top: 16px; padding-bottom: 16px;">
+                <ui:Button text="✕" name="prep-exit-btn" class="prep-exit-btn"/>
                 <ui:Label text="ROOM CODE" name="room-code-label" style="color: rgb(106, 95, 154); align-self: center; -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); -unity-text-align: upper-center; font-size: 38px;"/>
-                <ui:Label text="X7KQ2A" name="room-code" data-source-type="GuessWho.MultiplayerController, GuessWho" style="color: rgb(255, 255, 255); align-self: center; -unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); -unity-text-align: upper-center; font-size: 52px;">
-                    <Bindings>
-                        <ui:DataBinding property="text" data-source-path="RoomId" data-source-type="GuessWho.MultiplayerController, GuessWho" binding-mode="ToTargetOnce"/>
-                    </Bindings>
-                </ui:Label>
+                <ui:VisualElement name="room-code-row" class="room-code-row">
+                    <ui:Label text="------" name="room-code" class="room-code"/>
+                    <ui:Button text="Copy" name="copy-code-btn" class="copy-code-btn"/>
+                </ui:VisualElement>
+                <ui:Label text="" name="prep-status-label" class="prep-status-label"/>
                 <ui:VisualElement name="players-container" style="flex-grow: 1; flex-direction: row; margin-left: 64px; margin-right: 64px; margin-top: 16px; margin-bottom: 16px; justify-content: space-evenly;">
                     <ui:VisualElement name="player-container" class="player-container">
                         <ui:VisualElement name="avatar-container" class="avatar-container">
@@ -70,10 +74,8 @@
                                 <ui:Image name="ready-checkmark" source="project://database/Assets/UltimateCleanGUIPack/Common/Sprites/Icons/Notification/Circle/Checked.png?fileID=2800000&amp;guid=56b57dee98ba243c48fa50ea61a093f0&amp;type=3#Checked" tint-color="rgb(189, 255, 200)" style="flex-grow: 1; scale: 0.5 0.5;"/>
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:Label text="YOU" name="nickname" style="-unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); color: rgb(255, 255, 255); -unity-text-align: upper-center; font-size: 36px;">
-                            <Bindings>
-                                <ui:DataBinding property="text" data-source-path="OpponentUsername" data-source-type="GuessWho.MultiplayerController, GuessWho" binding-mode="ToTarget"/>
-                            </Bindings>
+                        <ui:Label text="Waiting..." name="nickname" style="-unity-font-definition: url(&quot;project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&amp;guid=d0463d7441e210240b4d5f906f5d3f65&amp;type=3#Nunito-Bold&quot;); color: rgb(255, 255, 255); -unity-text-align: upper-center; font-size: 36px;">
+                            
                         </ui:Label>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -228,9 +230,9 @@
                     <ui:Button text="" icon-image="project://database/Assets/_GuessWho/Visuals/UI/send-mail.png?fileID=2800000&amp;guid=9d59d0a00b9deea4ea23b3949029e453&amp;type=3#send-mail" name="send-btn" class="send-btn"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="opponent-turn-container" style="flex-direction: column; display: none;">
-                    <ui:VisualElement name="top-container" style="flex-grow: 1; flex-direction: row; justify-content: space-around; padding-bottom: 16px;">
-                        <ui:Button text="✅ Yes" name="yes-btn" class="response-btn"/>
-                        <ui:Button text="❌ No" name="no-btn" class="response-btn"/>
+                    <ui:VisualElement name="top-container" style="flex-grow: 1; flex-direction: row; padding-bottom: 16px;">
+                        <ui:Button text="✅ Yes" name="yes-btn" class="response-btn response-btn--left"/>
+                        <ui:Button text="❌ No" name="no-btn" class="response-btn response-btn--right"/>
                     </ui:VisualElement>
                     <ui:Button text="❓ Hard to say" name="hard-to-say-btn" class="response-btn"/>
                 </ui:VisualElement>
@@ -276,5 +278,16 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="dialog-container" class="overlay-container" enabled="false">
+            <ui:VisualElement name="dialog-panel" class="overlay-panel dialog-panel">
+                <ui:Label text="Leave the game?" name="dialog-title" class="overlay-title dialog-title"/>
+                <ui:Label text="" name="dialog-message" class="overlay-subtitle"/>
+                <ui:VisualElement name="dialog-buttons" class="overlay-buttons">
+                    <ui:Button text="Stay" name="dialog-secondary-btn" class="secondary-btn"/>
+                    <ui:Button text="Leave" name="dialog-primary-btn" class="green-btn overlay-green-btn"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label text="" name="connection-banner" picking-mode="Ignore" class="connection-banner"/>
     </ui:VisualElement>
 </ui:UXML>

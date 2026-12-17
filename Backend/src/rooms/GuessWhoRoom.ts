@@ -5,6 +5,16 @@ import { GamePhase, GuessWhoState, Player, AnswerMessage, TurnStage, MessageType
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
+// Seconds per turn stage. Resolving is the short pause after an answer to flip cards down.
+const STAGE_SECONDS: Record<TurnStage, number> = {
+    [TurnStage.Asking]: 60,
+    [TurnStage.Answering]: 60,
+    [TurnStage.Resolving]: 30,
+};
+
+// How long a dropped player may take to come back before they count as having left.
+const RECONNECT_SECONDS = 20;
+
 export class GuessWhoRoom extends Room {
     LOBBY_CHANNEL = "guess_who_lobby";
     maxClients = 2;
@@ -25,8 +35,10 @@ export class GuessWhoRoom extends Room {
         "select_character": validate(z.object({
             cardId: z.number().int().min(0).max(23)
         }), (client, payload) => {
+            // The host may pick a character while still waiting for an opponent.
             const player = this.state.players.get(client.sessionId);
-            if (player && this.state.phase === GamePhase.Preparing) {
+            if (player && !player.isReady &&
+                (this.state.phase === GamePhase.Waiting || this.state.phase === GamePhase.Preparing)) {
                 player.secretCardId = payload.cardId;
             }
         }),
@@ -73,8 +85,11 @@ export class GuessWhoRoom extends Room {
             }
         }),
 
+        // After the answer the asker flips cards down and passes the turn (or the 30 s run out).
         "end_turn": (client: Client) => {
-            if (this.state.phase === GamePhase.Playing && this.state.currentTurn === client.sessionId) {
+            if (this.state.phase === GamePhase.Playing &&
+                this.state.currentTurn === client.sessionId &&
+                this.state.turnStage === TurnStage.Resolving) {
                 this.endTurn();
             }
         },
@@ -155,6 +170,24 @@ export class GuessWhoRoom extends Room {
         }
     }
 
+    // A lost connection (closed app, network switch) gets a grace period before it counts as leaving.
+    onDrop(client: Client) {
+        const player = this.state.players.get(client.sessionId);
+        if (player) player.connected = false;
+
+        this.allowReconnection(client, RECONNECT_SECONDS);
+    }
+
+    onReconnect(client: Client) {
+        const player = this.state.players.get(client.sessionId);
+        if (player) player.connected = true;
+
+        client.view = new StateView();
+        this.state.players.forEach((p, sessionId) => {
+            if (sessionId === client.sessionId || this.state.phase === GamePhase.Finished) client.view.add(p);
+        });
+    }
+
     onLeave(client: Client, code?: number) {
         this.state.players.delete(client.sessionId);
 
@@ -166,11 +199,17 @@ export class GuessWhoRoom extends Room {
             }
         }
 
+        // After the game the room stays locked: the remaining player can only go back to the menu.
         if (this.state.phase === GamePhase.Finished) return;
 
+        // Before the game starts the remaining player keeps the room and its code for a new opponent.
         this.clearTimers();
-        this.state.players.forEach(p => { p.isReady = false; });
+        this.state.players.forEach(p => {
+            p.isReady = false;
+            p.wantsRematch = false;
+        });
         this.state.phase = GamePhase.Waiting;
+        this.unlock();
     }
 
     private checkBothReady() {
@@ -183,6 +222,8 @@ export class GuessWhoRoom extends Room {
     }
 
     private startCountdown() {
+        // Nobody else can join by code once the match is set.
+        this.lock();
         this.state.phase = GamePhase.Countdown;
         this.state.countdown = 4;
 
@@ -206,7 +247,7 @@ export class GuessWhoRoom extends Room {
         this.turnTimer?.clear();
 
         this.state.turnStage = stage;
-        this.state.turnTimer = 60;
+        this.state.turnTimer = STAGE_SECONDS[stage];
 
         this.turnTimer = this.clock.setInterval(() => {
             this.state.turnTimer--;

@@ -38,6 +38,8 @@ export class Player extends Schema {
     @type("uint8") cardsActive: number = 24;
     @type("boolean") isReady: boolean = false;
     @type("boolean") wantsRematch: boolean = false;
+    // False while the player's connection is dropped and the server waits for a reconnect.
+    @type("boolean") connected: boolean = true;
 }
 
 export class GuessWhoState extends Schema {

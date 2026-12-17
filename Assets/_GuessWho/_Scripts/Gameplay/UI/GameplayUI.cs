@@ -33,23 +33,34 @@ namespace GuessWho
         private List<TextField> _chatInputFields;
         private List<Button> _sendButtons;
         private ScrollView _chatScroll;
-        private Label _lastMessageLabel;
+        private Label _statusLabel;
+        private Label _connectionBanner;
 
         private List<Button> _yesButtons;
         private List<Button> _noButtons;
         private List<Button> _hardToSayButtons;
 
-        private List<VisualElement> _playerTurnContainer;
+        private List<VisualElement> _playerTurnContainers;
         private List<VisualElement> _opponentTurnContainers;
+        private VisualElement _questionContainer; // chat button + question field in the bottom panel
 
         private Button _guessButton;
+        private Button _endTurnButton;
         private Image _cardImage;
         private Label _cardLabel;
         private GuessOverlay _guessOverlay;
         private ResultOverlay _resultOverlay;
+        private DialogOverlay _dialog;
         private bool _isLeaving;
         private bool _isLandscape;
         private string _phase;
+
+        // What happened in the current turn, for the status line.
+        private string _lastQuestion;
+        private string _lastAnswer;
+
+        private bool _opponentDisconnected;
+        private bool _reconnecting;
 
         private ISubscriber<OpponentCardsChangedEvent> _subscriber;
         private MultiplayerController _multiplayerController;
@@ -84,26 +95,36 @@ namespace GuessWho
             _chatInputFields = root.Query<TextField>(className: "message-text-field").ToList();
             _sendButtons = root.Query<Button>(className: "send-btn").ToList();
             _chatScroll = root.Q<ScrollView>("chat-scroll");
-            _lastMessageLabel = root.Q<Label>("last-message-label");
+            _statusLabel = root.Q<Label>("status-label");
+            _connectionBanner = root.Q<Label>("connection-banner");
 
             _yesButtons = root.Query<Button>("yes-btn").ToList();
             _noButtons = root.Query<Button>("no-btn").ToList();
             _hardToSayButtons = root.Query<Button>("hard-to-say-btn").ToList();
 
-            _playerTurnContainer = root.Query<VisualElement>("player-turn-container").ToList();
+            _playerTurnContainers = root.Query<VisualElement>("player-turn-container").ToList();
             _opponentTurnContainers = root.Query<VisualElement>("opponent-turn-container").ToList();
+            _questionContainer = root.Q<VisualElement>("request-container");
 
             _chatBtn.clicked += ChatButtonClickedHandler;
             _closeChatBtn.clicked += CloseChatButtonClickedHandler;
 
             foreach (var field in _chatInputFields)
             {
+                field.maxLength = 256;
                 field.RegisterValueChangedCallback(evt =>
                 {
                     foreach (var other in _chatInputFields)
                         if (other != field)
                             other.SetValueWithoutNotify(evt.newValue);
                 });
+
+                // Enter sends the question, as in any chat.
+                field.RegisterCallback<KeyDownEvent>(evt =>
+                {
+                    if (evt.keyCode is KeyCode.Return or KeyCode.KeypadEnter)
+                        SendButtonClickedHandler();
+                }, TrickleDown.TrickleDown);
             }
 
             foreach (var btn in _sendButtons)
@@ -117,18 +138,23 @@ namespace GuessWho
                 btn.clicked += () => _multiplayerController.SendAnswer(AnswerMessage.HardToSay);
 
             _guessButton = root.Q<Button>("guess-btn");
+            _endTurnButton = root.Q<Button>("end-turn-btn");
             _cardImage = root.Q<Image>("card-image");
             _cardLabel = root.Q<Label>("card-label");
+            _cardImage.sprite = null;
             _cardLabel.text = "?";
 
             _guessOverlay = new GuessOverlay(root, _cardsSetConfig);
             _resultOverlay = new ResultOverlay(root, _cardsSetConfig);
+            _dialog = new DialogOverlay(root);
 
             _guessButton.clicked += _guessOverlay.Show;
+            _endTurnButton.clicked += EndTurnClickedHandler;
             _guessOverlay.OnGuessConfirmed += GuessConfirmedHandler;
             _resultOverlay.OnRematchClicked += _multiplayerController.SendToggleRematch;
             _resultOverlay.OnMenuClicked += LeaveToMenu;
-            root.Q<Button>("exit-btn").clicked += LeaveToMenu;
+            root.Q<Button>("exit-btn").clicked += ExitClickedHandler;
+            root.Q<Button>("prep-exit-btn").clicked += LeaveToMenu;
 
             ResponsiveLayout.Attach(root, OrientationChangedHandler);
 
@@ -139,7 +165,11 @@ namespace GuessWho
             _multiplayerController.OnPhaseChanged += PhaseChangedHandler;
             _multiplayerController.OnSecretCardChanged += SecretCardChangedHandler;
             _multiplayerController.OnRematchChanged += _resultOverlay.SetRematch;
-            _multiplayerController.OnOpponentLeft += _resultOverlay.SetOpponentLeft;
+            _multiplayerController.OnOpponentLeft += OpponentLeftHandler;
+            _multiplayerController.OnOpponentConnectionChanged += OpponentConnectionChangedHandler;
+            _multiplayerController.OnConnectionDropped += ConnectionDroppedHandler;
+            _multiplayerController.OnConnectionRestored += ConnectionRestoredHandler;
+            _multiplayerController.OnConnectionLost += ConnectionLostHandler;
         }
 
         private void OnDestroy()
@@ -153,7 +183,11 @@ namespace GuessWho
             _multiplayerController.OnPhaseChanged -= PhaseChangedHandler;
             _multiplayerController.OnSecretCardChanged -= SecretCardChangedHandler;
             _multiplayerController.OnRematchChanged -= _resultOverlay.SetRematch;
-            _multiplayerController.OnOpponentLeft -= _resultOverlay.SetOpponentLeft;
+            _multiplayerController.OnOpponentLeft -= OpponentLeftHandler;
+            _multiplayerController.OnOpponentConnectionChanged -= OpponentConnectionChangedHandler;
+            _multiplayerController.OnConnectionDropped -= ConnectionDroppedHandler;
+            _multiplayerController.OnConnectionRestored -= ConnectionRestoredHandler;
+            _multiplayerController.OnConnectionLost -= ConnectionLostHandler;
         }
 
         private void OnEnable()
@@ -191,8 +225,23 @@ namespace GuessWho
 
         private void SendButtonClickedHandler()
         {
-            _multiplayerController.SendQuestion(_chatInputFields[0].value);
-            _chatInputFields[0].SetValueWithoutNotify(string.Empty);
+            string text = _chatInputFields[0].value?.Trim();
+            if (string.IsNullOrEmpty(text) || !CanAsk()) return;
+
+            _multiplayerController.SendQuestion(text);
+            foreach (var field in _chatInputFields)
+                field.SetValueWithoutNotify(string.Empty);
+        }
+
+        private bool CanAsk() =>
+            _phase == GamePhase.Playing &&
+            _multiplayerController.IsPlayerTurn &&
+            _multiplayerController.TurnStage == TurnStage.Asking;
+
+        private void EndTurnClickedHandler()
+        {
+            _endTurnButton.SetEnabled(false);
+            _multiplayerController.SendEndTurn();
         }
 
         private void ChatMessageReceivedHandler(bool isLocalPlayer, string messageType, string message)
@@ -205,25 +254,31 @@ namespace GuessWho
             if (messageType == MessageType.Question)
             {
                 label.text = message;
+                _lastQuestion = message;
+                _lastAnswer = null;
             }
             else
             {
-                label.text = message switch
-                {
-                    AnswerMessage.Yes => "✅ " + "Yes",
-                    AnswerMessage.No => "❌ " + "No",
-                    AnswerMessage.HardToSay => "❓ " + "Hard to say",
-                    _ => "",
-                };
+                label.text = FormatAnswer(message);
+                _lastAnswer = message;
             }
 
             container.EnableInClassList("message-player", isLocalPlayer);
             container.EnableInClassList("message-opponent", !isLocalPlayer);
 
             _chatScroll.Add(messageRow);
+            _chatScroll.schedule.Execute(() => _chatScroll.ScrollTo(messageRow)).StartingIn(30);
 
-            _lastMessageLabel.text = $"{(isLocalPlayer ? "You" : "Opponent")}: {label.text}";
+            Refresh();
         }
+
+        private static string FormatAnswer(string answer) => answer switch
+        {
+            AnswerMessage.Yes => "✅ Yes",
+            AnswerMessage.No => "❌ No",
+            AnswerMessage.HardToSay => "❓ Hard to say",
+            _ => "",
+        };
 
         private void GuessConfirmedHandler(int cardId)
         {
@@ -239,7 +294,9 @@ namespace GuessWho
             if (gamePhase == GamePhase.Finished)
             {
                 _guessOverlay.Hide();
+                _dialog.Hide();
                 _chatContainer.SetEnabled(false);
+                StopBlink();
                 _resultOverlay.SetSecretCard(true, _multiplayerController.GetSecretCardId(true));
                 _resultOverlay.SetSecretCard(false, _multiplayerController.GetSecretCardId(false));
                 _resultOverlay.Show(
@@ -256,8 +313,15 @@ namespace GuessWho
             if (gamePhase == GamePhase.Preparing)
             {
                 _chatScroll.Clear();
-                _lastMessageLabel.text = "";
+                _lastQuestion = null;
+                _lastAnswer = null;
+                _cardsAmountLabel.text = "24";
             }
+
+            if (gamePhase != GamePhase.Playing)
+                _guessOverlay.Hide();
+
+            Refresh();
         }
 
         private void SecretCardChangedHandler(bool isLocalPlayer, int cardId)
@@ -269,6 +333,23 @@ namespace GuessWho
             bool known = cardId >= 0 && cardId < _cardsSetConfig.Characters.Count;
             _cardImage.sprite = known ? _cardsSetConfig.Characters[cardId].Image : null;
             _cardLabel.text = known ? _cardsSetConfig.Characters[cardId].Name : "?";
+        }
+
+        // Leaving during a match hands the win to the opponent, so it needs a confirmation.
+        private void ExitClickedHandler()
+        {
+            if (_phase != GamePhase.Playing)
+            {
+                LeaveToMenu();
+                return;
+            }
+
+            _dialog.Show(
+                "Leave the game?",
+                "The match is still on. If you leave now, your opponent wins.",
+                "Leave", LeaveToMenu,
+                "Stay", null,
+                danger: true);
         }
 
         private async void LeaveToMenu()
@@ -288,53 +369,142 @@ namespace GuessWho
             await _sceneLoader.LoadScene("MainMenu");
         }
 
+        private void OpponentLeftHandler()
+        {
+            _opponentDisconnected = false;
+            UpdateConnectionBanner();
+            _resultOverlay.SetOpponentLeft();
+        }
+
+        private void OpponentConnectionChangedHandler(bool connected)
+        {
+            _opponentDisconnected = !connected;
+            UpdateConnectionBanner();
+        }
+
+        private void ConnectionDroppedHandler()
+        {
+            _reconnecting = true;
+            UpdateConnectionBanner();
+        }
+
+        private void ConnectionRestoredHandler()
+        {
+            _reconnecting = false;
+            UpdateConnectionBanner();
+        }
+
+        private void ConnectionLostHandler()
+        {
+            _reconnecting = false;
+            _opponentDisconnected = false;
+            UpdateConnectionBanner();
+            if (_isLeaving) return;
+
+            _guessOverlay.Hide();
+            _resultOverlay.Hide();
+            _dialog.Show(
+                "Connection lost",
+                "We couldn't reach the game server. Check your internet connection and try again.",
+                "Main Menu", LeaveToMenu);
+        }
+
+        private void UpdateConnectionBanner()
+        {
+            string text =
+                _reconnecting ? "Connection lost. Reconnecting..." :
+                _opponentDisconnected ? "Your opponent lost connection. Waiting for them to come back..." :
+                null;
+
+            if (text != null) _connectionBanner.text = text;
+            _connectionBanner.EnableInClassList("connection-banner--visible", text != null);
+        }
+
         private void TurnChangedHandler(string currentTurn)
         {
+            _lastQuestion = null;
+            _lastAnswer = null;
+
             if (!_multiplayerController.IsPlayerTurn)
                 _guessOverlay.Hide();
 
-            _playerTurnContainer.ForEach(ve => ve.style.display = _multiplayerController.IsPlayerTurn ? DisplayStyle.Flex : DisplayStyle.None);
-            _opponentTurnContainers.ForEach(ve => ve.style.display = _multiplayerController.IsPlayerTurn ? DisplayStyle.None : DisplayStyle.Flex);
+            bool isPlayerTurn = _multiplayerController.IsPlayerTurn;
+            _turnLabel.text = isPlayerTurn ? "🎯 Your Turn" : "⏳ Opponent's Turn";
+            _turnLabel.EnableInClassList("turn-label--player-turn", isPlayerTurn);
+            _turnLabel.EnableInClassList("turn-label-glow--green", isPlayerTurn);
+            _turnLabel.EnableInClassList("turn-label--opponent-turn", !isPlayerTurn);
+            _turnLabel.EnableInClassList("turn-label-glow--purple", !isPlayerTurn);
 
-            _turnLabel.text = _multiplayerController.IsPlayerTurn ? "🎯 Your Turn" : "⏳ Opponent's Turn";
-            _turnLabel.EnableInClassList("turn-label--player-turn", _multiplayerController.IsPlayerTurn);
-            _turnLabel.EnableInClassList("turn-label-glow--green", _multiplayerController.IsPlayerTurn);
-            _turnLabel.EnableInClassList("turn-label--opponent-turn", !_multiplayerController.IsPlayerTurn);
-            _turnLabel.EnableInClassList("turn-label-glow--purple", !_multiplayerController.IsPlayerTurn);
+            // A short pop draws the eye to the turn change.
+            _turnLabel.AddToClassList("turn-label--pop");
+            _turnLabel.schedule.Execute(() => _turnLabel.RemoveFromClassList("turn-label--pop")).StartingIn(180);
+
+            Refresh();
         }
 
         private void TurnStageChangedHandler(string turnStage)
         {
-            if (_multiplayerController.IsPlayerTurn)
+            if (turnStage == TurnStage.Answering && _multiplayerController.IsPlayerTurn)
+                _guessOverlay.Hide();
+
+            _endTurnButton.SetEnabled(true);
+            Refresh();
+        }
+
+        /// <summary>Shows the actions and the hint that fit the current phase, turn and stage.</summary>
+        private void Refresh()
+        {
+            bool playing = _phase == GamePhase.Playing;
+            bool isPlayerTurn = _multiplayerController.IsPlayerTurn;
+            string stage = _multiplayerController.TurnStage;
+
+            foreach (var container in _playerTurnContainers)
+                container.style.display = isPlayerTurn ? DisplayStyle.Flex : DisplayStyle.None;
+            foreach (var container in _opponentTurnContainers)
             {
-                switch (turnStage)
-                {
-                    case TurnStage.Asking:
-                        _playerTurnContainer.ForEach(ve => ve.SetEnabled(true));
-                        break;
-                    case TurnStage.Answering:
-                        _playerTurnContainer.ForEach(ve => ve.SetEnabled(false));
-                        _guessOverlay.Hide();
-                        break;
-                    case TurnStage.Resolving:
-                        break;
-                }
+                container.style.display = isPlayerTurn ? DisplayStyle.None : DisplayStyle.Flex;
+                container.SetEnabled(playing && stage == TurnStage.Answering);
             }
-            else
+
+            bool resolving = stage == TurnStage.Resolving;
+            _guessButton.SetEnabled(playing && isPlayerTurn && stage != TurnStage.Answering);
+            _questionContainer.style.display = resolving ? DisplayStyle.None : DisplayStyle.Flex;
+            // The chat button stays usable; only the question field and send button follow the stage.
+            bool canAsk = playing && stage == TurnStage.Asking;
+            foreach (var field in _chatInputFields) field.SetEnabled(canAsk);
+            foreach (var send in _sendButtons) send.SetEnabled(canAsk);
+            _endTurnButton.style.display = resolving ? DisplayStyle.Flex : DisplayStyle.None;
+
+            string status = playing ? GetStatusText(isPlayerTurn, stage) : "";
+            _statusLabel.text = status;
+            _statusLabel.EnableInClassList("status-label--highlight",
+                playing && stage != TurnStage.Asking && (isPlayerTurn ? resolving : stage == TurnStage.Answering));
+            _statusLabel.parent.style.visibility = string.IsNullOrEmpty(status) ? Visibility.Hidden : Visibility.Visible;
+        }
+
+        private string GetStatusText(bool isPlayerTurn, string stage)
+        {
+            if (isPlayerTurn)
             {
-                switch (turnStage)
+                return stage switch
                 {
-                    case TurnStage.Asking:
-                        _opponentTurnContainers.ForEach(ve => ve.SetEnabled(false));
-                        break;
-                    case TurnStage.Answering:
-                        _opponentTurnContainers.ForEach(ve => ve.SetEnabled(true));
-                        break;
-                    case TurnStage.Resolving:
-                        _opponentTurnContainers.ForEach(ve => ve.SetEnabled(false));
-                        break;
-                }
+                    TurnStage.Asking when _lastAnswer == AnswerMessage.HardToSay =>
+                        "Your opponent couldn't answer that one. Try another question!",
+                    TurnStage.Asking => "Ask a yes/no question, or make a guess if you're sure.",
+                    TurnStage.Answering => "Waiting for your opponent to answer...",
+                    TurnStage.Resolving =>
+                        $"{FormatAnswer(_lastAnswer)}! Flip down the characters that don't fit, then end your turn.",
+                    _ => ""
+                };
             }
+
+            return stage switch
+            {
+                TurnStage.Asking => "Your opponent is thinking of a question...",
+                TurnStage.Answering => $"Opponent asks: “{_lastQuestion}”",
+                TurnStage.Resolving => "Your opponent is flipping cards...",
+                _ => ""
+            };
         }
 
         private void TurnTimerChangedHandler(byte seconds)
@@ -347,6 +517,9 @@ namespace GuessWho
                 <= 20 => TimerState.Warning,
                 _ => TimerState.Normal
             };
+
+            // The timer stops at zero when the game ends: no point in blinking then.
+            if (_phase != GamePhase.Playing) state = TimerState.Normal;
 
             if (state == _timerState) { return; }
             _timerState = state;

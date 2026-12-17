@@ -25,5 +25,8 @@ public partial class Player : global::Colyseus.Schema.Schema {
 
 	[global::Colyseus.Schema.Type(4, "boolean")]
 	public bool wantsRematch = false;
+
+	[global::Colyseus.Schema.Type(5, "boolean")]
+	public bool connected = true;
 }
 

@@ -12,6 +12,8 @@
     padding-top: 128px;
     flex-direction: row;
     padding-bottom: 16px;
+    padding-left: 24px;
+    padding-right: 24px;
 }
 
 #message-text-field #unity-text-input {
@@ -146,9 +148,13 @@
     -unity-background-image-tint-color: rgba(48, 206, 149, 0.25);
 }
 
-.green-btn:active {
+.green-btn:active:enabled {
     opacity: 0.5;
     scale: 0.95 0.95;
+}
+
+.green-btn:disabled {
+    opacity: 0.45;
 }
 
 .characters-container:disabled {
@@ -307,7 +313,49 @@
     padding-bottom: 24px;
     padding-top: 24px;
     flex-grow: 1;
-    --new-var-1: auto;
+    flex-basis: 0;
+    margin-left: 0;
+    margin-right: 0;
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
+    transition-property: scale, opacity, background-color;
+    transition-duration: 0.12s;
+}
+
+.response-btn--left {
+    margin-right: 8px;
+}
+
+.response-btn--right {
+    margin-left: 8px;
+}
+
+.response-btn:hover:enabled {
+    background-color: rgb(84, 40, 158);
+}
+
+.response-btn:active:enabled {
+    scale: 0.95 0.95;
+}
+
+/* Disabled controls fade out, so it is clear when an action is not available. */
+.response-btn:disabled,
+#opponent-turn-container:disabled .response-btn {
+    opacity: 0.35;
+}
+
+#guess-btn {
+    transition-property: opacity, scale;
+    transition-duration: 0.15s;
+}
+
+#guess-btn:disabled,
+.message-text-field:disabled,
+.send-btn:disabled {
+    opacity: 0.4;
+}
+
+#guess-btn:active:enabled {
+    scale: 0.96 0.96;
 }
 
 .message-opponent {
@@ -553,8 +601,20 @@
     margin-right: 1080px;
 }
 
-.landscape #last-message-label {
-    display: none;
+/* The status line sits above the bottom panel in the side column. */
+.landscape #status-container {
+    position: absolute;
+    right: 0;
+    bottom: 400px;
+    width: 1080px;
+    height: 150px;
+    background-color: rgb(38, 20, 87);
+    border-left-width: 4px;
+    border-left-color: rgb(71, 42, 123);
+    padding-left: 44px;
+    padding-right: 48px;
+    margin-top: 0;
+    margin-bottom: 0;
 }
 
 .landscape #bottom-container {
@@ -576,7 +636,7 @@
 
 .landscape .chat-container {
     top: 200px;
-    bottom: 400px;
+    bottom: 550px;
     left: auto;
     width: 1080px;
     background-color: rgb(25, 15, 58);
@@ -641,4 +701,319 @@
 .landscape .guess-characters > .character-btn {
     margin-left: 12px;
     margin-right: 12px;
+}
+
+/* ---------- Turn status line ---------- */
+
+.status-container {
+    height: 150px;
+    justify-content: center;
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-top: 8px;
+    padding-bottom: 16px;
+}
+
+.status-label {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
+    font-size: 34px;
+    color: rgba(255, 255, 255, 0.75);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    border-bottom-right-radius: 28px;
+    border-bottom-left-radius: 28px;
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    border-left-color: rgba(255, 255, 255, 0.08);
+    border-right-color: rgba(255, 255, 255, 0.08);
+    border-top-color: rgba(255, 255, 255, 0.08);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+    padding-top: 16px;
+    padding-bottom: 16px;
+    padding-left: 28px;
+    padding-right: 28px;
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.25s;
+}
+
+/* Something needs the player's attention: the opponent's question or the answer to theirs. */
+.status-label--highlight {
+    color: rgb(255, 255, 255);
+    background-color: rgba(112, 61, 235, 0.45);
+    border-left-color: rgb(150, 110, 245);
+    border-right-color: rgb(150, 110, 245);
+    border-top-color: rgb(150, 110, 245);
+    border-bottom-color: rgb(150, 110, 245);
+}
+
+.end-turn-btn {
+    flex-grow: 1;
+    margin-top: 8px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    background-image: url("project://database/Assets/_GuessWho/Visuals/UI/gradient.png?fileID=2800000&guid=33d638f41ab0b474e818ffaaf2dd7cd8&type=3#gradient");
+    -unity-background-image-tint-color: rgb(48, 206, 149);
+    background-color: rgba(0, 0, 0, 0);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    border-bottom-right-radius: 32px;
+    border-bottom-left-radius: 32px;
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Black.ttf?fileID=12800000&guid=30485cee34aed274293c78608e4d46b1&type=3#Nunito-Black");
+    font-size: 40px;
+    color: rgb(255, 255, 255);
+    transition-property: scale, opacity;
+    transition-duration: 0.12s;
+}
+
+.end-turn-btn:active:enabled {
+    scale: 0.96 0.96;
+}
+
+.end-turn-btn:disabled {
+    opacity: 0.45;
+}
+
+#turn-label {
+    transition-property: scale;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-back;
+}
+
+.turn-label--pop {
+    scale: 1.08 1.08;
+}
+
+/* ---------- Overlay animation (see OverlayAnimator) ---------- */
+
+.overlay-container {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.overlay-container.overlay--visible {
+    opacity: 1;
+}
+
+.overlay-panel {
+    scale: 0.92 0.92;
+    transition-property: scale;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-out-back;
+}
+
+.overlay--visible > .overlay-panel {
+    scale: 1 1;
+}
+
+.overlay-green-btn--waiting {
+    -unity-background-image-tint-color: rgb(117, 93, 190);
+}
+
+/* ---------- Dialog ---------- */
+
+.dialog-panel {
+    flex-grow: 0;
+    max-width: 1000px;
+}
+
+.dialog-title {
+    font-size: 60px;
+}
+
+.danger-btn {
+    -unity-background-image-tint-color: rgb(214, 72, 84);
+}
+
+/* ---------- Connection banner ---------- */
+
+.connection-banner {
+    position: absolute;
+    top: 280px;
+    align-self: center;
+    max-width: 92%;
+    display: none;
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
+    font-size: 32px;
+    color: rgb(255, 255, 255);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    background-color: rgba(196, 90, 95, 0.95);
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+    border-bottom-right-radius: 40px;
+    border-bottom-left-radius: 40px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+    padding-left: 36px;
+    padding-right: 36px;
+}
+
+.connection-banner--visible {
+    display: flex;
+}
+
+/* Landscape: over the board, clear of the side column. */
+.landscape .connection-banner {
+    top: 32px;
+    left: 48px;
+    right: 1128px;
+    align-self: auto;
+    max-width: none;
+}
+
+/* ---------- Preparing screen header ---------- */
+
+.prep-header {
+    padding-top: 48px;
+}
+
+.prep-exit-btn {
+    position: absolute;
+    top: 40px;
+    left: 32px;
+    width: 96px;
+    height: 96px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: 44px;
+    color: rgb(196, 181, 253);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-top-left-radius: 48px;
+    border-top-right-radius: 48px;
+    border-bottom-right-radius: 48px;
+    border-bottom-left-radius: 48px;
+}
+
+.prep-exit-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.room-code-row {
+    flex-direction: row;
+    align-self: center;
+    align-items: center;
+}
+
+.room-code {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Black.ttf?fileID=12800000&guid=30485cee34aed274293c78608e4d46b1&type=3#Nunito-Black");
+    font-size: 64px;
+    color: rgb(255, 255, 255);
+    letter-spacing: 8px;
+    margin-right: 16px;
+}
+
+.copy-code-btn {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
+    font-size: 28px;
+    color: rgb(196, 181, 253);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    border-left-color: rgba(196, 181, 253, 0.4);
+    border-right-color: rgba(196, 181, 253, 0.4);
+    border-top-color: rgba(196, 181, 253, 0.4);
+    border-bottom-color: rgba(196, 181, 253, 0.4);
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    border-bottom-right-radius: 28px;
+    border-bottom-left-radius: 28px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    padding-left: 24px;
+    padding-right: 24px;
+    transition-property: background-color, color;
+    transition-duration: 0.2s;
+}
+
+.copy-code-btn--done {
+    color: rgb(0, 209, 145);
+    border-left-color: rgb(0, 209, 145);
+    border-right-color: rgb(0, 209, 145);
+    border-top-color: rgb(0, 209, 145);
+    border-bottom-color: rgb(0, 209, 145);
+}
+
+.prep-status-label {
+    -unity-font-definition: url("project://database/Assets/_GuessWho/Visuals/Fonts/Nunito-Bold.ttf?fileID=12800000&guid=d0463d7441e210240b4d5f906f5d3f65&type=3#Nunito-Bold");
+    font-size: 30px;
+    color: rgb(147, 134, 199);
+    -unity-text-align: middle-center;
+    margin-top: 4px;
+}
+
+.player-container--waiting #avatar-container {
+    opacity: 0.3;
+}
+
+.player-container--waiting #nickname {
+    opacity: 0.55;
+}
+
+/* ---------- Character pickers ---------- */
+
+/* Names sit on a dark strip so they stay readable over light portraits. */
+#chrarcters-container #character-label,
+.character-btn .character-label {
+    align-self: stretch;
+    -unity-text-align: middle-center;
+    background-color: rgba(12, 6, 32, 0.6);
+    padding-top: 2px;
+    padding-bottom: 4px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+}
+
+.character-btn {
+    transition-property: scale, border-color;
+    transition-duration: 0.15s;
+}
+
+.character-btn:hover:enabled {
+    border-left-color: rgb(196, 170, 240);
+    border-right-color: rgb(196, 170, 240);
+    border-top-color: rgb(196, 170, 240);
+    border-bottom-color: rgb(196, 170, 240);
+}
+
+.character-btn:active:enabled {
+    scale: 0.96 0.96;
+}
+
+.character-btn--selected:hover:enabled {
+    border-left-color: rgb(244, 158, 11);
+    border-right-color: rgb(244, 158, 11);
+    border-top-color: rgb(244, 158, 11);
+    border-bottom-color: rgb(244, 158, 11);
+}
+
+/* Wide screens: three even rows of eight instead of two long rows. */
+.landscape #chrarcters-container {
+    max-width: 2200px;
+    align-self: center;
+}
+
+/* The answer buttons keep their height when the docked chat is short. */
+#opponent-turn-container,
+#hard-to-say-btn {
+    flex-shrink: 0;
 }

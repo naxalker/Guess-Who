@@ -23,6 +23,10 @@ namespace GuessWho
         public Action<bool, int> OnSecretCardChanged; // (isLocalPlayer, cardId); the opponent's card arrives only when the game is finished
         public Action<bool, bool> OnRematchChanged; // (isLocalPlayer, wantsRematch)
         public Action OnOpponentLeft;
+        public Action<bool> OnOpponentConnectionChanged; // (isConnected)
+        public Action OnConnectionDropped;   // our socket dropped; the SDK is reconnecting
+        public Action OnConnectionRestored;
+        public Action OnConnectionLost;      // could not reconnect, or the server closed the room
 
         private const string ServerUrl = "ws://localhost:2567";
 
@@ -34,6 +38,7 @@ namespace GuessWho
         private Client _client;
         private Room<GuessWhoState> _room;
         private CancellationTokenSource _cts;
+        private bool _isLeaving;
         private IDisposable _subscription;
 
         private readonly ISubscriber<ActiveCardsCountChangedEvent> _activeCardsCountChangedSubscriber;
@@ -54,6 +59,8 @@ namespace GuessWho
         public string FinishReason => _room?.State?.finishReason;
         public int GuessedCardId => _room?.State?.guessedCardId ?? -1;
         public bool HasOpponent => _room?.State?.players?.Count == 2;
+        public string Phase => _room?.State?.phase;
+        public string TurnStage => _room?.State?.turnStage;
 
         // The opponent's value is meaningful only once the game is finished (the server hides it before that).
         public int GetSecretCardId(bool localPlayer)
@@ -150,18 +157,42 @@ namespace GuessWho
 
         public void SendToggleRematch() => _room.Send("toggle_rematch", new { });
 
+        public void SendEndTurn() => _room.Send("end_turn", new { });
+
         public async UniTask LeaveRoomAsync()
         {
             if (_room == null) return;
 
             var room = _room;
             _room = null;
-            await room.Leave().AsUniTask();
+            _isLeaving = true;
+            try
+            {
+                await room.Leave().AsUniTask();
+            }
+            finally
+            {
+                _isLeaving = false;
+                OpponentUsername = null;
+            }
         }
 
         private void SetupStateHandlers()
         {
             var callbacks = Callbacks.Get(_room);
+            var room = _room;
+
+            room.OnDrop += _ => OnConnectionDropped?.Invoke();
+            room.OnReconnect += () => OnConnectionRestored?.Invoke();
+            room.OnLeave += code =>
+            {
+                // Our own Leave() closes with CONSENTED; anything else means the connection is gone for good.
+                if (_isLeaving || code == (int)CloseCode.CONSENTED) return;
+
+                Debug.LogWarning($"Connection to the room lost (code {code})");
+                if (_room == room) _room = null;
+                OnConnectionLost?.Invoke();
+            };
 
             callbacks.OnAdd(state => state.players, (sessionId, player) =>
             {
@@ -192,6 +223,12 @@ namespace GuessWho
                 {
                     OnRematchChanged?.Invoke(sessionId == _room.SessionId, current);
                 });
+
+                callbacks.Listen(player, p => p.connected, (current, previous) =>
+                {
+                    if (sessionId != _room.SessionId)
+                        OnOpponentConnectionChanged?.Invoke(current);
+                });
             });
 
             callbacks.OnRemove(state => state.players, (sessionId, player) =>
@@ -199,7 +236,10 @@ namespace GuessWho
                 Debug.Log($"Player left: {sessionId}");
 
                 if (sessionId != _room?.SessionId)
+                {
+                    OpponentUsername = null;
                     OnOpponentLeft?.Invoke();
+                }
             });
 
             callbacks.Listen(state => state.currentTurn, (current, previous) =>

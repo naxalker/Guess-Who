@@ -38,10 +38,10 @@ namespace GuessWho
         public void Show()
         {
             ClearSelection();
-            _container.SetEnabled(true);
+            OverlayAnimator.Show(_container);
         }
 
-        public void Hide() => _container.SetEnabled(false);
+        public void Hide() => OverlayAnimator.Hide(_container);
 
         private Button CreateCharacterButton(int index)
         {

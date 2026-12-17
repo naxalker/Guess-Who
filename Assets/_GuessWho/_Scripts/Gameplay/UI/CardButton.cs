@@ -14,6 +14,8 @@ namespace GuessWho
         public event Action<bool> OnCardFlipped;
 
         private const float ANIMATION_DURATION = 0.2f;
+        // A flipped card stays in its slot as a dark tile, so the remaining candidates stand out.
+        private const float FLIPPED_BRIGHTNESS = 0.5f;
 
         [SerializeField] private Image _character;
         [SerializeField] private Image _mark;
@@ -25,6 +27,7 @@ namespace GuessWho
         private CanvasGroup _canvasGroup;
         private Image _bg;
         private TextMeshProUGUI _label;
+        private Color _bgColor;
 
         private void Awake()
         {
@@ -32,6 +35,7 @@ namespace GuessWho
             _canvasGroup = GetComponent<CanvasGroup>();
             _bg = GetComponent<Image>();
             _label = GetComponentInChildren<TextMeshProUGUI>();
+            _bgColor = _bg.color;
         }
 
         public void Initialize(Sprite sprite, string name)
@@ -49,11 +53,7 @@ namespace GuessWho
             _canvasGroup.alpha = 1f;
             _isAnimating = false;
 
-            _isFlipped = false;
-            _mark.gameObject.SetActive(false);
-            _label.gameObject.SetActive(true);
-            _bg.enabled = true;
-            _character.gameObject.SetActive(true);
+            SetFlipped(false);
         }
 
         private void FlipCard()
@@ -71,14 +71,7 @@ namespace GuessWho
                     .DOLocalRotate(new Vector3(0f, 90f, 0f), ANIMATION_DURATION * 0.5f)
                     .SetEase(Ease.InOutSine)
             );
-            sequence.AppendCallback(() =>
-            {
-                _isFlipped = !_isFlipped;
-                _mark.gameObject.SetActive(_isFlipped);
-                _label.gameObject.SetActive(!_isFlipped);
-                _bg.enabled = !_isFlipped;
-                _character.gameObject.SetActive(!_isFlipped);
-            });
+            sequence.AppendCallback(() => SetFlipped(!_isFlipped));
             sequence.Append
             (
                 _rectTransform
@@ -90,6 +83,18 @@ namespace GuessWho
                 OnCardFlipped?.Invoke(_isFlipped);
                 _isAnimating = false;
             });
+        }
+
+        private void SetFlipped(bool flipped)
+        {
+            _isFlipped = flipped;
+            _mark.gameObject.SetActive(flipped);
+            _label.gameObject.SetActive(!flipped);
+            _character.gameObject.SetActive(!flipped);
+
+            var dark = _bgColor * FLIPPED_BRIGHTNESS;
+            dark.a = _bgColor.a;
+            _bg.color = flipped ? dark : _bgColor;
         }
 
         public void OnPointerEnter(PointerEventData eventData)

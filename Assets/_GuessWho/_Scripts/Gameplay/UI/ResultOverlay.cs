@@ -16,6 +16,7 @@ namespace GuessWho
         private readonly Label _reason;
         private readonly Label _rematchStatus;
         private readonly Button _rematchButton;
+        private readonly Button _menuButton;
         private readonly VisualElement _opponentCard;
         private readonly VisualElement _playerCard;
         private readonly CardsSetConfig _cardsSetConfig;
@@ -23,6 +24,7 @@ namespace GuessWho
         private bool _localWantsRematch;
         private bool _opponentWantsRematch;
         private bool _opponentLeft;
+        private string _finishReason;
 
         public ResultOverlay(VisualElement root, CardsSetConfig cardsSetConfig)
         {
@@ -35,8 +37,10 @@ namespace GuessWho
             _opponentCard = root.Q<VisualElement>("opponent-result-card");
             _playerCard = root.Q<VisualElement>("player-result-card");
 
+            _menuButton = root.Q<Button>("menu-btn");
+
             _rematchButton.clicked += () => OnRematchClicked?.Invoke();
-            root.Q<Button>("menu-btn").clicked += () => OnMenuClicked?.Invoke();
+            _menuButton.clicked += () => OnMenuClicked?.Invoke();
         }
 
         public void Show(bool isWinner, string finishReason, int guessedCardId, bool hasOpponent)
@@ -56,15 +60,16 @@ namespace GuessWho
                 _ => ""
             };
 
+            _finishReason = finishReason;
             _localWantsRematch = false;
             _opponentWantsRematch = false;
             _opponentLeft = !hasOpponent;
             RefreshRematch();
 
-            _container.SetEnabled(true);
+            OverlayAnimator.Show(_container);
         }
 
-        public void Hide() => _container.SetEnabled(false);
+        public void Hide() => OverlayAnimator.Hide(_container);
 
         public void SetSecretCard(bool isLocalPlayer, int cardId)
         {
@@ -75,6 +80,9 @@ namespace GuessWho
             bool known = cardId >= 0 && cardId < _cardsSetConfig.Characters.Count;
             image.sprite = known ? _cardsSetConfig.Characters[cardId].Image : null;
             label.text = known ? _cardsSetConfig.Characters[cardId].Name : "?";
+
+            // A player who left takes their secret with them: show only the cards we know.
+            card.style.display = known ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         public void SetRematch(bool isLocalPlayer, bool wantsRematch)
@@ -92,14 +100,21 @@ namespace GuessWho
 
         private void RefreshRematch()
         {
-            _rematchButton.SetEnabled(!_opponentLeft);
+            // Without an opponent there is nobody to play again with: the menu becomes the main action.
+            _rematchButton.style.display = _opponentLeft ? DisplayStyle.None : DisplayStyle.Flex;
             _rematchButton.text = _localWantsRematch ? "Cancel" : "Play Again";
+            _rematchButton.EnableInClassList("overlay-green-btn--waiting", _localWantsRematch);
+
+            _menuButton.EnableInClassList("secondary-btn", !_opponentLeft);
+            _menuButton.EnableInClassList("green-btn", _opponentLeft);
+            _menuButton.EnableInClassList("overlay-green-btn", _opponentLeft);
 
             _rematchStatus.text =
-                _opponentLeft ? "Opponent has left the room." :
+                _opponentLeft ? (_finishReason == FinishReason.OpponentLeft ? "" : "Your opponent has left the room.") :
                 _localWantsRematch ? "Waiting for your opponent..." :
                 _opponentWantsRematch ? "Your opponent wants a rematch!" :
                 "";
+            _rematchStatus.style.display = string.IsNullOrEmpty(_rematchStatus.text) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         private string GetName(int cardId) =>
